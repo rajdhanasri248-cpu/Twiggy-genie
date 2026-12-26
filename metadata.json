@@ -1,0 +1,6 @@
+{
+  "name": "Twiggy Genie",
+  "description": "AI-native food delivery commerce platform, Streamable HTTP MCP server, and Genie ordering agent with code-enforced dietary, allergen, budget, and prompt-injection guardrails.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
