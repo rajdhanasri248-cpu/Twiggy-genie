@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { clearChatSession, runGenieAgent } from './server/agent.ts';
 import {
   addGroupOrderItem,
@@ -50,7 +51,7 @@ interface AuthRequest extends Request {
   token?: string;
 }
 
-const app = express();
+export const app = express();
 app.set('trust proxy', true);
 app.use(express.json({ limit: '1mb' }));
 
@@ -859,7 +860,9 @@ app.post('/api/tests/run-guardrails', async (_req: Request, res: Response) => {
 
 // Return latest real eval results file if present (never fabricate).
 app.get('/api/eval/results', (_req: Request, res: Response) => {
-  const filePath = path.join(process.cwd(), 'eval-results.json');
+  const cwdPath = path.join(process.cwd(), 'eval-results.json');
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+  const filePath = fs.existsSync(cwdPath) ? cwdPath : path.join(moduleDir, 'eval-results.json');
   if (!fs.existsSync(filePath)) {
     res.json({ available: false, results: null });
     return;
@@ -901,4 +904,11 @@ async function startServer(): Promise<void> {
   });
 }
 
-void startServer();
+const isDirectExecution =
+  !process.env.VERCEL &&
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectExecution) {
+  void startServer();
+}

@@ -53,7 +53,9 @@ interface PersistedState {
   group_orders: Record<string, GroupOrder>;
 }
 
-const DEFAULT_DATA_PATH = path.join(process.cwd(), '.data', 'twiggy.json');
+const DEFAULT_DATA_PATH = process.env.VERCEL
+  ? path.join('/tmp', 'twiggy.json')
+  : path.join(process.cwd(), '.data', 'twiggy.json');
 const DATA_PATH = process.env.TWIGGY_DATA_FILE || DEFAULT_DATA_PATH;
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -256,7 +258,11 @@ export class TwiggyStore {
         clearTimeout(this.persistTimer);
         this.persistTimer = null;
       }
-      this.flushSync();
+      try {
+        this.flushSync();
+      } catch (err) {
+        console.warn('[twiggy] Could not persist store to disk:', err instanceof Error ? err.message : err);
+      }
       return;
     }
     if (this.persistTimer) return;

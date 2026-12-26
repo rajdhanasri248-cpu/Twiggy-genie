@@ -1,11 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { DishRaw, EvalIntent, RestaurantRaw, UserCoordinates } from './types.ts';
 
-const ROOT_DIR = process.cwd();
-const RESTAURANTS_PATH = path.join(ROOT_DIR, 'public/assets/aistudio/restaurants_4b5456c2.json');
-const DISHES_PATH = path.join(ROOT_DIR, 'public/assets/aistudio/dishes_c83e1dea.json');
-const INTENTS_PATH = path.join(ROOT_DIR, 'public/assets/aistudio/intents_9135aee9.json');
+function resolveDataPath(relativePath: string): string {
+  const cwdCandidate = path.join(process.cwd(), relativePath);
+  if (fs.existsSync(cwdCandidate)) return cwdCandidate;
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+  return path.resolve(moduleDir, '..', relativePath);
+}
+
+const RESTAURANTS_PATH = resolveDataPath('public/assets/aistudio/restaurants_4b5456c2.json');
+const DISHES_PATH = resolveDataPath('public/assets/aistudio/dishes_c83e1dea.json');
+const INTENTS_PATH = resolveDataPath('public/assets/aistudio/intents_9135aee9.json');
 
 export const CITY_COORDINATES: Record<string, UserCoordinates> = {
   Bengaluru: { lat: 12.9716, lng: 77.5946 },
